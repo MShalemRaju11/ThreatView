@@ -1,0 +1,29 @@
+[
+  {
+    "id": "b1",
+    "origin_address": "192.0.2.8",
+    "sector": "Healthcare",
+    "age_idx": 0,
+    "confidence": 40,
+    "category": "ransomware",
+    "country": "RU"
+  },
+  {
+    "id": "b2",
+    "origin_address": "198.51.100.9",
+    "sector": "Retail",
+    "age_idx": 1,
+    "confidence": 60,
+    "category": "malware",
+    "country": "IN"
+  },
+  {
+    "id": "b3",
+    "origin_address": "198.51.100.40",
+    "sector": "Finance",
+    "age_idx": 4,
+    "confidence": 80,
+    "category": "phishing",
+    "country": "BR"
+  }
+]

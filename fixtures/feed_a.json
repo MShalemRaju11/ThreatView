@@ -1,0 +1,47 @@
+[
+  {
+    "id": "a1",
+    "src_ip": "192.0.2.8",
+    "industry": "Healthcare",
+    "age_idx": 1,
+    "confidence": 70,
+    "category": "ransomware",
+    "country": "RU"
+  },
+  {
+    "id": "a2",
+    "src_ip": "203.0.113.5",
+    "industry": "Finance",
+    "age_idx": 2,
+    "confidence": 65,
+    "category": "phishing",
+    "country": "CN"
+  },
+  {
+    "id": "a3",
+    "src_ip": "203.0.113.77",
+    "industry": "Retail",
+    "age_idx": 8,
+    "confidence": 55,
+    "category": "botnet",
+    "country": "US"
+  },
+  {
+    "id": "a4",
+    "src_ip": "evil-login.example-hospital.com",
+    "industry": "Healthcare",
+    "age_idx": 0,
+    "confidence": 85,
+    "category": "phishing",
+    "country": "NL"
+  },
+  {
+    "id": "a5",
+    "src_ip": "44d88612fea8a8f36de82e1278abb02f",
+    "industry": "Retail",
+    "age_idx": 3,
+    "confidence": 95,
+    "category": "malware",
+    "country": null
+  }
+]

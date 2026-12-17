@@ -1,0 +1,16 @@
+[
+  {
+    "id": "u1",
+    "industry": "Healthcare",
+    "tier": "free",
+    "email": "u1@example.com",
+    "domain": "example-hospital.com"
+  },
+  {
+    "id": "u2",
+    "industry": "Retail",
+    "tier": "pro",
+    "email": "u2@example.com",
+    "domain": "example-shop.com"
+  }
+]
