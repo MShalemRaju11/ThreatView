@@ -14,7 +14,7 @@ def _res(provider, **kw):
     d = dict(provider=provider, ok=True, flagged=False, score=0, summary="", country=None, category=None, industry=None, link=None, error=None)
     d.update(kw); return d
 def virustotal(typ, value):
-    key = os.environ.get("VT_API_KEY")
+    key = _key("VT_API_KEY")
     path = {"ip": "ip_addresses/" + value, "domain": "domains/" + value, "hash": "files/" + value,
             "url": "urls/" + base64.urlsafe_b64encode(value.encode()).decode().rstrip("=")}[typ]
     gui = {"ip": "ip-address/" + value, "domain": "domain/" + value, "hash": "file/" + value, "url": "url/" + path.split("/")[1]}[typ]
@@ -28,20 +28,25 @@ def virustotal(typ, value):
              country=a.get("country"), category=((a.get("popular_threat_classification") or {}).get("suggested_threat_label") or ("malware" if mal else None)))
     return r
 def otx(typ, value):
-    key = os.environ.get("OTX_API_KEY")
+    key = _key("OTX_API_KEY")
     t = {"ip": "IPv6" if ":" in value else "IPv4", "domain": "domain", "hash": "file", "url": "url"}[typ]
     d = _get(f"https://otx.alienvault.com/api/v1/indicators/{t}/{quote(value, safe='')}/general", {"X-OTX-API-KEY": key})
     pi = d.get("pulse_info") or {}; n = pi.get("count", 0); pulses = pi.get("pulses") or []
     tags = " ".join(" ".join(p.get("tags", [])) for p in pulses).lower()
     inds = [i for p in pulses for i in (p.get("industries") or [])]
     r = _res("otx", link=f"https://otx.alienvault.com/indicator/{t.lower().replace('ipv4','ip').replace('ipv6','ip')}/{quote(value, safe='')}")
-    r.update(flagged=n > 0, score=min(100, 30 + 10 * n) if n else 0, summary=f"{n} OTX threat pulse(s)",
+    val = d.get("validation") or []
+    good = any(("whitelist" in str(v.get("source", "")).lower() or "false" in str(v.get("source", "")).lower() or "whitelist" in str(v.get("message", "")).lower()) for v in val if isinstance(v, dict))
+    if good:
+        r.update(flagged=False, score=0, summary=f"{n} OTX pulse(s) but indicator is whitelisted/known-good", country=d.get("country_code"))
+        return r
+    r.update(flagged=n > 0, score=min(90, 20 + 5 * n) if n else 0, summary=f"{n} OTX threat pulse(s)",
              country=d.get("country_code"), industry=inds[0] if inds else None,
              category=("ransomware" if "ransom" in tags else "phishing" if "phish" in tags else "malware") if n else None)
     return r
 def abuseipdb(typ, value):
     if typ != "ip": return None
-    d = _get("https://api.abuseipdb.com/api/v2/check?maxAgeInDays=90&ipAddress=" + quote(value), {"Key": os.environ.get("ABUSEIPDB_KEY"), "Accept": "application/json"})["data"]
+    d = _get("https://api.abuseipdb.com/api/v2/check?maxAgeInDays=90&ipAddress=" + quote(value), {"Key": _key("ABUSEIPDB_KEY"), "Accept": "application/json"})["data"]
     s = d.get("abuseConfidenceScore", 0); r = _res("abuseipdb", link="https://www.abuseipdb.com/check/" + value)
     r.update(flagged=s > 0, score=s, summary=f"abuse confidence {s}% from {d.get('totalReports', 0)} report(s)", country=d.get("countryCode"), category="abuse" if s else None)
     return r
