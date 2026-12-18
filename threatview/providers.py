@@ -3,6 +3,10 @@
 Every provider returns the same shape so the dashboard can treat them alike."""
 import os, json, base64, urllib.request, urllib.error
 from urllib.parse import quote
+def _key(env):
+    k = (os.environ.get(env) or "").strip().strip('"').strip("'")
+    if not k: raise RuntimeError(env + " not set")
+    return k
 def _get(url, headers, timeout=8):
     req = urllib.request.Request(url, headers=dict(headers, **{"User-Agent": "threatview/1.0"}))
     with urllib.request.urlopen(req, timeout=timeout) as r: return json.load(r)
